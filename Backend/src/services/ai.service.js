@@ -1,6 +1,4 @@
 const { GoogleGenAI } = require("@google/genai");
-const { z } = require("zod")
-const { zodToJsonSchema } = require("zod-to-json-schema")
 const ai = new GoogleGenAI({
   apiKey: process.env.GOOGLE_GENAI_API_KEY
 });
@@ -134,18 +132,7 @@ ${jobDescription}
     }
   });
 
-  try {
-    const parsed = JSON.parse(response.text);
-
-    console.log("\n✅ FINAL CLEAN OUTPUT:\n");
-    console.dir(parsed, { depth: null });
-
-    return parsed;
-
-  } catch (err) {
-    console.error("\n❌ JSON PARSE FAILED:\n", response.text);
-    throw err;
-  }
+  return JSON.parse(response.text);
 }
 
 
@@ -153,9 +140,7 @@ ${jobDescription}
 
 
 async function generateResumePdf({ resume, selfDescription, jobDescription }) {
-  const resumepdfSchema = z.object({
-    html: z.string()
-  });
+  const resumepdfSchema = {type:"object", required:["html"], properties:{html:{type:"string"}}};
 
   const prompt = `
 You are a professional resume writer.
@@ -209,22 +194,13 @@ Return ONLY:
     contents: prompt,
     config: {
       responseMimeType: "application/json",
-      responseJsonSchema: zodToJsonSchema(resumepdfSchema)
+      responseJsonSchema: resumepdfSchema
     }
   });
 
-  console.log("RAW AI RESPONSE:", response.text);
+  const jsonContent = JSON.parse(response.text);
 
-  let jsonContent;
-
-  try {
-    jsonContent = JSON.parse(response.text);
-  } catch (err) {
-    console.error("❌ JSON PARSE FAILED:", response.text);
-    throw new Error("Invalid AI response");
-  }
-
-  // 🔥 CLEAN HTML
+  // CLEAN HTML
   let html = jsonContent.html
     ?.replace(/```html/g, "")
     .replace(/```/g, "")
@@ -232,12 +208,9 @@ Return ONLY:
 
   // 🔥 VALIDATE HTML (VERY IMPORTANT)
   if (!html || html.length < 500) {
-    console.error("❌ BAD HTML:", html);
     throw new Error("AI returned empty or invalid HTML");
   }
 
-  console.log("FINAL HTML LENGTH:", html.length);
-  console.log("HTML PREVIEW:", html.slice(0, 200));
 
   return html;
 }

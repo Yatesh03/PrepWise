@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify';
 import React, { useState, useEffect } from 'react'
 import '../style/interview.scss'
 import { useInterview } from '../hooks/useInterview.js'
@@ -144,30 +145,12 @@ const Interview = () => {
 
       const html=await getResumePdf(interviewId);
       if(!html) throw new Error("No HTML received");
-      const cleanHtml=html
-      .replace(/<!DOCTYPE.*?>/, "")
-      .replace(/<html.*?>/, "")
-      .replace(/<\/html>/, "")
-      .replace(/<body.*?>/, "")
-      .replace(/<\/body>/, "");
-      const container=document.createElement("div");
-      container.innerHTML=
-       `
-      <style>
-        * {
-          color: #000 !important;
-          opacity: 1 !important;
-          background: transparent !important;
-        }
-        body {
-          background: #ffffff !important;
-        }
-      </style>
-      <div style="padding:20px;width:800px;">
-      ${cleanHtml}
-      </div>
-      `;
-      document.body.appendChild(container);   // 🔴 required for html2pdf to work
+      const container = document.createElement("div");
+      container.style.cssText = "padding:20px;color:#111;background:white;font:14px/1.4 Arial";
+      container.innerHTML = DOMPurify.sanitize(html, {
+        ALLOWED_TAGS: ["h1","h2","h3","h4","strong","b","i","em","p","br","ul","ol","li","section","div","span","hr","header","a","table","tr","td","th","tbody","thead"],
+        ALLOWED_ATTR: ["href"]
+      });
       await new Promise(resolve=> setTimeout(resolve,500))
       await html2pdf()
         .set({
@@ -180,7 +163,7 @@ const Interview = () => {
         .from(container)
         .save();
         
-      document.body.removeChild(container);   // 🔴 remove container after PDF generation
+
 
     } catch (err) {
       console.error(err);

@@ -5,11 +5,12 @@ const cors=require('cors');
 const app=express();
 app.use(express.json());
 app.use(cookieParser());
-const allowedOrigins = [
-  "http://localhost:5173",
-  "https://prepwise-git-main-shivamsiingh01-gmailcoms-projects.vercel.app",
-  "https://prepwise-nktzf0x26-shivamsiingh01-gmailcoms-projects.vercel.app"
-];
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
+const allowedOrigins = [process.env.FRONTEND_URL || "http://localhost:5173"];
+app.get("/health", (req,res) => res.json({ok:true}));
 
 app.use(cors({
   origin: function(origin, callback) {

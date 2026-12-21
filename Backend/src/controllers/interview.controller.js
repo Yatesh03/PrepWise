@@ -1,4 +1,4 @@
-const pdfParse=require("pdf-parse");
+const {PDFParse}=require("pdf-parse");
 const {generateInterviewReport,generateResumePdf}=require("../services/ai.service")
 const interviewReportModel=require("../models/interviewReport.model")
 async function generateInterviewReportController(req,res){
@@ -10,8 +10,14 @@ async function generateInterviewReportController(req,res){
     let resumeText="";
 
     if(req.file && req.file.buffer){
-        const data=await pdfParse(req.file.buffer);
-        resumeText=data.text;
+        const parser = new PDFParse({data:req.file.buffer});
+        try {
+            resumeText = (await parser.getText()).text;
+        } catch {
+            return res.status(400).json({message:"Please upload a readable PDF."});
+        } finally {
+            await parser.destroy();
+        }
     }
 
     
@@ -58,7 +64,7 @@ async function generateInterviewReportController(req,res){
         interviewReport
     });
     } catch(error){
-        console.error("AI Service Error:",error.message);
+        console.error("AI Service Error:",error.status || error.name);
 
         return res.status(500).json({
             message:"Service is experiencing heavy load. Please try again later"
@@ -101,7 +107,7 @@ async function generateResumePdfController(req,res){
 
         const {interviewReportId}=req.params
 
-    const interviewReport=await interviewReportModel.findById(interviewReportId)
+    const interviewReport=await interviewReportModel.findOne({_id:interviewReportId, user:req.user.id})
 
     if(!interviewReport){
         return res.status(404).json({
@@ -123,7 +129,7 @@ async function generateResumePdfController(req,res){
     });
 
     }catch(error){
-        console.log("Resume HTML Error:",error.message);
+        console.log("Resume HTML Error:",error.status || error.name);
 
         return res.status(500).json({
             message:"Failed to generate resume"
