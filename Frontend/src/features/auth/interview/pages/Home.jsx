@@ -1,4 +1,4 @@
-import React, { useState, useRef,useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import "../style/home.scss"
 import { useInterview } from '../hooks/useInterview.js'
 import { useNavigate } from 'react-router'
@@ -11,11 +11,10 @@ const Home = () => {
 
     const [ jobDescription, setJobDescription ] = useState("")
     const [ selfDescription, setSelfDescription ] = useState("")
-    const [resumeName,setResumeName]=useState(null)
+    const [resumeFile, setResumeFile] = useState(null)
     const [error,setError]=useState(null)
     const [isGenerating,setIsGenerating]=useState(false) // ✅ ADDED (loader)
 
-    const resumeInputRef = useRef()
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -32,11 +31,10 @@ const Home = () => {
         setError(null)
         setIsGenerating(true)
 
-        // ✅ SAFE ACCESS (NO CRASH NOW)
-        const fileInput = resumeInputRef.current
-        const resumeFile = fileInput?.files?.[0]
-
-        // ✅ REAL VALIDATION (YOU WERE FAKING THIS BEFORE)
+        if (!jobDescription.trim()) {
+            setError("Enter a target job description.")
+            return
+        }
         if (!resumeFile && !selfDescription.trim()) {
             setError("Either resume or self description is required")
             return
@@ -80,16 +78,14 @@ const Home = () => {
     /* =========================
        ✅ FILE HANDLING FIX
     ========================== */
-    const handleFileChange=(e)=>{
-        const file=e.target.files[0]
-        if(file){
-            setResumeName(file.name)
+    const selectResume = (file) => {
+        if (!file) return
+        if (!/\.pdf$/i.test(file.name) || !file.size || file.size > 3 * 1024 * 1024) {
+            setError("Upload a non-empty PDF up to 3 MB.")
+            return
         }
-    }
-
-    const handleRemoveFile=()=>{
-        setResumeName(null)
-        resumeInputRef.current.value=""
+        setError(null)
+        setResumeFile(file)
     }
 
     if (loading) {
@@ -112,7 +108,7 @@ const Home = () => {
 
             {/* ERROR */}
             {error && (
-                <div className='error-text'>
+                <div className='error-text' role='alert'>
                     <p>{error}</p>
                 </div>
             )}
@@ -138,12 +134,13 @@ const Home = () => {
                         </div>
 
                         <textarea
+                            value={jobDescription}
                             onChange={(e) => setJobDescription(e.target.value)}
                             className='panel__textarea'
                             placeholder={`Paste the full job description here...\ne.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design...'`}
                             maxLength={5000}
                         />
-                        <div className='char-counter'>0 / 5000 chars</div>
+                        <div className='char-counter'>{jobDescription.length} / 5000 chars</div>
                     </div>
 
                     <div className='panel-divider' />
@@ -167,8 +164,13 @@ const Home = () => {
                             </label>
 
                             {/* ❌ NO FILE */}
-                            {!resumeName && (
-                                <label className='dropzone' htmlFor='resume'>
+                            {!resumeFile && (
+                                <label className='dropzone' htmlFor='resume'
+                                    onDragOver={e => e.preventDefault()}
+                                    onDrop={e => {
+                                        e.preventDefault()
+                                        selectResume(e.dataTransfer.files[0])
+                                    }}>
                                     <span className='dropzone__icon'>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                                             <polyline points="16 16 12 12 8 16" />
@@ -176,25 +178,27 @@ const Home = () => {
                                         </svg>
                                     </span>
                                     <p className='dropzone__title'>Click to upload or drag & drop</p>
-                                    <p className='dropzone__subtitle'>PDF or DOCX (Max 5MB)</p>
+                                    <p className='dropzone__subtitle'>PDF up to 3 MB</p>
 
                                     <input
-                                        ref={resumeInputRef}
                                         hidden
                                         type='file'
                                         id='resume'
                                         name='resume'
-                                        accept='.pdf,.docx'
-                                        onChange={handleFileChange} // ✅ IMPORTANT FIX
+                                        accept='.pdf,application/pdf'
+                                        onChange={e => {
+                                            selectResume(e.target.files[0])
+                                            e.target.value = ""
+                                        }}
                                     />
                                 </label>
                             )}
 
                             {/* ✅ FILE SELECTED */}
-                            {resumeName && (
+                            {resumeFile && (
                                 <div className='uploaded-file'>
-                                    <p>✅ {resumeName}</p>
-                                    <button onClick={handleRemoveFile}>Remove</button>
+                                    <p>✅ {resumeFile.name}</p>
+                                    <button onClick={() => setResumeFile(null)}>Remove</button>
                                 </div>
                             )}
                         </div>
@@ -205,6 +209,7 @@ const Home = () => {
                         <div className='self-description'>
                             <label className='section-label'>Quick Self-Description</label>
                             <textarea
+                                value={selfDescription}
                                 onChange={(e) => setSelfDescription(e.target.value)}
                                 className='panel__textarea panel__textarea--short'
                                 placeholder="Briefly describe your experience, key skills, and years of experience if you don't have a resume handy..."
