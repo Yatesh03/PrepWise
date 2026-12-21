@@ -109,5 +109,5 @@ PrepWise simplifies this by providing AI-driven insights and a clear preparation
 
 🧑‍💻 Author
 
-Shivam Singh
+Yatesh Chauhan
 Computer Science Graduate
