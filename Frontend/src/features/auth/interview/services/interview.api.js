@@ -4,6 +4,7 @@ const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || "/",
     withCredentials: true,
 })
+const interviewPath = "/api/interview";
 
 
 // 🔴 GENERATE INTERVIEW REPORT
@@ -20,7 +21,7 @@ export const generateInterviewReport = async ({ jobDescription, selfDescription,
 
         }
        
-        const response = await api.post("/api/interview/", formData, {
+        const response = await api.post(interviewPath, formData, {
             headers: {
                 "Content-Type": "multipart/form-data"
             }
@@ -63,7 +64,7 @@ export const getInterviewReportById = async (interviewId) => {
 export const getAllInterviewReports = async () => {
     try {   // 🔴 ADDED
 
-        const response = await api.get("/api/interview/");
+        const response = await api.get(interviewPath);
         return response.data;
 
     } catch (err) {

@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/interview/", "destination": "https://prepwise-yatesh03-api.onrender.com/api/interview" },
     { "source": "/api/:path*", "destination": "https://prepwise-yatesh03-api.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]

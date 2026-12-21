@@ -19,7 +19,9 @@ const Home = () => {
     const navigate = useNavigate()
 
     useEffect(() => {
-        getReports()
+        getReports().catch(() => {
+            setError("Couldn’t load your recent plans. Refresh to retry or create a new plan below.")
+        })
     }, [])
 
     /* =========================
