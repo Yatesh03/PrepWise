@@ -1,6 +1,20 @@
-🚀 PrepWise – AI-Powered Interview Preparation Platform
+# InterviewIQ
 
-PrepWise is a web application that helps candidates prepare smarter for interviews by analyzing job descriptions, resumes, and personal input to generate a tailored interview strategy.
+**[Open the live demo](https://prepwise-yatesh03.vercel.app/)** · [Create an account](https://prepwise-yatesh03.vercel.app/register)
+
+InterviewIQ turns a job description and your experience into a seven-day interview plan with practice questions, a match score, and skills to review.
+
+## Screenshots
+
+### Create an interview plan
+
+Paste a job description and add a short self-description or upload a résumé. The live demo accepts PDFs up to 3 MB.
+
+![InterviewIQ form with a target job description, résumé upload, and self-description fields](docs/screenshots/interview-plan.png)
+
+### Sign in
+
+![InterviewIQ login page with email and password fields and a registration link](docs/screenshots/login.png)
 
 ---
 
@@ -103,7 +117,7 @@ prepwise/
 
 Many candidates struggle to understand how well they match a job role and how to prepare effectively.
 
-PrepWise simplifies this by providing AI-driven insights and a clear preparation roadmap.
+InterviewIQ helps candidates identify gaps and decide what to practice each day.
 
 ---
 
